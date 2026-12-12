@@ -1,6 +1,8 @@
 import pandas as pd
 import pytest
+from numpy.testing import assert_allclose
 
+from pvlib import solarposition
 from pvlib.iotools import surfrad
 from tests.conftest import (
     TESTS_DATA_DIR,
@@ -72,12 +74,22 @@ def test_format_index():
 def test_read_surfrad_metadata():
     expected = {'name': 'Alamosa',
                 'latitude': 37.70,
-                'longitude': 105.92,
+                'longitude': -105.92,
                 'elevation': 2317,
                 'surfrad_version': 1,
                 'tz': 'UTC'}
     _, metadata = surfrad.read_surfrad(testfile)
     assert metadata == expected
+
+
+def test_read_surfrad_longitude_sign():
+    # the header lists 105.92, solar zenith in the file only matches 105.92 W
+    data, metadata = surfrad.read_surfrad(testfile)
+    times = data.index[::60]
+    solpos = solarposition.get_solarposition(
+        times, metadata['latitude'], metadata['longitude'])
+    assert_allclose(solpos['zenith'], data.loc[times, 'solar_zenith'],
+                    atol=0.5)
 
 
 @pytest.mark.remote_data

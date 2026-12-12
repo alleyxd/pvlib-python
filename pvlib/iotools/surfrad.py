@@ -144,7 +144,9 @@ def read_surfrad(filename, map_variables=True):
     metadata = {}
     metadata['name'] = station.strip()
     metadata['latitude'] = float(metadata_list[0])
-    metadata['longitude'] = float(metadata_list[1])
+    # Every SURFRAD station is west of Greenwich, but some files (Alamosa
+    # 2016) list the longitude without its minus sign.
+    metadata['longitude'] = -abs(float(metadata_list[1]))
     metadata['elevation'] = float(metadata_list[2])
     metadata['surfrad_version'] = int(metadata_list[-1])
     metadata['tz'] = 'UTC'
